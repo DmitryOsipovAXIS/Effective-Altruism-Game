@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Year Later</title>
+  <meta name="description" content="A small game. You have $100. Five appeals want it. A year later, you see what that kind of gift did.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%231c1612' width='64' height='64' rx='8'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%23f3ecdf' font-size='36' font-family='Georgia' %3E$%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to the game</a>
+  <main id="app">
+    <p class="chip" id="chip">$100 in hand</p>
+    <section class="screen intro" id="intro">
+      <div class="intro-copy">
+        <p class="kicker">A small game about a gift</p>
+        <h1>A year later</h1>
+        <p class="lede">You are holding a hundred dollars. It will leave your hands today. You will not watch it work. You will see what is left of it in a year.</p>
+        <p>Five appeals are on the desk, written the way appeals are written. None of them is marked correct. Send the hundred to one. Then turn the year, and see what that kind of gift does.</p>
+        <button class="primary" id="begin" type="button">Look at the appeals</button>
+      </div>
+      <p class="intro-mark" aria-hidden="true">$100</p>
+    </section>
+
+    <section class="screen" id="board" hidden>
+      <header class="desk-head">
+        <p class="kicker">The desk</p>
+        <h2>Who gets the hundred?</h2>
+        <p>Read them as a donor would. The quiet one is not a hint, and the glossy one is not a trap the game will scold you for. You are buying a year. You find out which year afterward.</p>
+      </header>
+      <div class="board" id="board-cards"></div>
+      <div class="dock" id="dock" hidden>
+        <p id="dock-label">Choose an appeal</p>
+        <button class="primary light" id="send" type="button">Send $100</button>
+      </div>
+      <p class="foot-note">Teaching game, not a donation page. Numbers are published estimates. <button class="texty" id="open-sources-board" type="button">Sources</button></p>
+    </section>
+
+    <section class="screen" id="year" hidden>
+      <p class="kicker" id="year-kicker">The year</p>
+      <h2 id="year-title">Twelve months</h2>
+      <p class="when" id="when"></p>
+      <p class="beat" id="beat" aria-live="polite"></p>
+      <div class="row-actions">
+        <button class="primary" id="advance" type="button">Turn the year</button>
+        <button class="texty" id="skip-year" type="button">Skip to the result</button>
+      </div>
+    </section>
+
+    <section class="screen" id="result" hidden>
+      <p class="stamp" id="stamp">One year later</p>
+      <p class="kicker" id="result-kicker"></p>
+      <h2 id="result-title"></h2>
+      <div class="split" id="split"></div>
+      <div class="prose" id="story"></div>
+      <div id="dots-slot"></div>
+      <div class="ledger" id="ledger"></div>
+      <div class="row-actions">
+        <button class="primary" id="open-why" type="button">Why did the year turn out this way?</button>
+      </div>
+      <div id="why" hidden></div>
+      <div class="row-actions" id="compare-launch" hidden>
+        <button class="primary" id="open-compare" type="button">What if the hundred had gone elsewhere?</button>
+      </div>
+      <div id="compare" hidden></div>
+    </section>
+  </main>
+
+  <dialog id="sources" aria-labelledby="sources-title">
+    <div class="dialog-card">
+      <p class="kicker">Where the numbers come from</p>
+      <h2 id="sources-title">Sources, and what they are not</h2>
+      <div class="prose sources-body">
+        <p>This is a teaching game. It is not a fundraising site, and it does not score you. Every figure is a published estimate or a documented historical finding. Models get revised. The shape of the gap is the lesson, not the last dollar.</p>
+        <h3>Malaria Prevention Fund</h3>
+        <p>Modeled on the Against Malaria Foundation. GiveWell’s public figures for this program have been about <strong>$5 to provide a net</strong> and about <strong>$5,500 per life saved</strong>. GiveWell treats the life-saved number as an uncertain model for comparison, not a receipt with a child’s name. Our World in Data describes GiveWell’s top group of charities as able to save a child’s life for about $5,000. The Life You Can Save recommends this cluster of programs; its 2025 impact report counted 244,139 bed nets bought with its community’s gifts to the Against Malaria Foundation, alongside seasonal malaria medicine, vitamin A, and other measured health work.</p>
+        <h3>PlayPumps</h3>
+        <p>A historical program, not a fictional villain. A sponsored system was priced at about <strong>$14,000</strong>. WaterAid wrote that this could fund at least four conventional hand-pump wells, and that the roundabout was a poor fit for how villages actually draw water. UNICEF’s evaluation noted the cost, the difficulty of maintenance, and a habit of replacing pumps that already existed. GiveWell’s account, drawing on those field reports, describes children tiring of the wheel, women pushing it, repairs the village could not make, and an ordinary bush pump moving about five times as much water with less effort. The year you see is a composite of those findings, not a dispatch from one village.</p>
+        <h3>City Oncology Fund</h3>
+        <p>A composite, not a real hospital and not a named cancer charity. Newer cancer drugs in the United States are often judged against <strong>$100,000 to $150,000 per extra year of healthy life</strong> (the threshold used by ICER). A comparison of cancer drugs assessed in the US and England found a mean of about <strong>$233,000 per year</strong> on the US reviews (Cherla et al., <cite>EClinicalMedicine</cite>, 2020). The hours in the game assume your gift buys treatment at that published cost. A real cancer appeal may instead fund research, advocacy, rides, or comfort. Research can pay off much later, or never. Comfort can be real and still not show up as years of life.</p>
+        <h3>Partner Dogs</h3>
+        <p>A composite of guide-dog schools. <a href="https://www.guidedogsofamerica.org/frequently-asked-questions/" target="_blank" rel="noopener noreferrer">Guide Dogs of America</a> says it costs about <strong>$60,000</strong> to breed, raise, and train each team, and that recipients receive the dog free. Dogs are typically placed around two to three years of age. Other schools publish figures in a similar band. The good is real. The price is the point.</p>
+        <h3>Cash, with no story</h3>
+        <p>Modeled on <a href="https://www.givedirectly.org/poverty-relief/" target="_blank" rel="noopener noreferrer">GiveDirectly’s poverty-relief program</a>. GiveDirectly says that in 2025 more than <strong>87%</strong> of gifts to that program arrived as cash, and that an adult’s transfer is roughly <strong>$650 to $950</strong>. The World Bank’s extreme-poverty line, updated in June 2025, is <strong>$3 a person a day</strong>. Randomized studies of cash find that people mostly buy practical things. The program is not priced as a way to avert deaths.</p>
+        <h3>Links</h3>
+        <ul>
+          <li><a href="https://www.givewell.org/charities/top-charities" target="_blank" rel="noopener noreferrer">GiveWell, top charities</a></li>
+          <li><a href="https://www.givewell.org/giving101/The-Wrong-Donation-Can-Accomplish-Nothing" target="_blank" rel="noopener noreferrer">GiveWell, on PlayPumps and donations that accomplish little</a></li>
+          <li><a href="https://www.givewell.org/giving101/Your-dollar-goes-further-overseas" target="_blank" rel="noopener noreferrer">GiveWell, your dollar goes further overseas</a></li>
+          <li><a href="https://ourworldindata.org/cost-effectiveness" target="_blank" rel="noopener noreferrer">Our World in Data, what it costs to save a life</a></li>
+          <li><a href="https://www.thelifeyoucansave.org/our-impact/impact-reports/impact-report-2025/" target="_blank" rel="noopener noreferrer">The Life You Can Save, 2025 impact report</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7788430/" target="_blank" rel="noopener noreferrer">Cherla et al. 2020, cost-effectiveness of cancer drugs</a></li>
+          <li><a href="https://www.worldbank.org/en/news/factsheet/2025/06/05/june-2025-update-to-global-poverty-lines" target="_blank" rel="noopener noreferrer">World Bank, June 2025 poverty lines</a></li>
+          <li><a href="https://www-tc.pbs.org/frontlineworld/stories/southernafrica904/flash/pdf/unicef_pp_report.pdf" target="_blank" rel="noopener noreferrer">UNICEF, PlayPump evaluation (PDF)</a></li>
+        </ul>
+        <p>Nothing here says a cancer patient matters less than a child with malaria, or that a guide dog is a foolish gift. It says the prices differ, and that some appeals were checked and some were applauded.</p>
+      </div>
+      <button class="primary" id="close-sources" type="button">Close</button>
+    </div>
+  </dialog>
+  <script src="game.js"></script>
+</body>
+</html>
