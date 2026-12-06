@@ -23,6 +23,30 @@ function hoursAt(costPerYear) {
   return (100 / costPerYear) * 365.25 * 24;
 }
 
+/* Used only to draw the chart. GiveWell publishes deaths averted, not months.
+   35 years is a round picture of a young child's death, so two bars can share a ruler. */
+const CHILD_YEARS_FOR_CHART = 35;
+
+function roughHundreds(n) {
+  return (Math.round(n / 100) * 100).toLocaleString("en-US");
+}
+
+function efficiencyPicture() {
+  const hoursInYear = 365.25 * 24;
+  const malariaHours = (100 / FIGURES.lifeCost) * CHILD_YEARS_FOR_CHART * hoursInYear;
+  const cancerLo = hoursAt(FIGURES.qalyHigh);
+  const cancerHi = hoursAt(FIGURES.qalyLow);
+  return {
+    malariaHours,
+    cancerLo,
+    cancerHi,
+    months: malariaHours / (hoursInYear / 12),
+    days: malariaHours / 24,
+    ratioLo: malariaHours / cancerHi,
+    ratioHi: malariaHours / cancerLo,
+  };
+}
+
 function buildWorld() {
   const nets = 100 / FIGURES.netCost;
   const chance = FIGURES.lifeCost / 100;
@@ -615,6 +639,142 @@ function openWhy() {
   why.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function chartRow(name, value, detail, yours) {
+  const row = document.createElement("div");
+  row.className = "scale-row" + (yours ? " is-yours" : "");
+  const label = document.createElement("p");
+  label.className = "scale-name";
+  label.textContent = yours ? `${name} · your year` : name;
+  const track = document.createElement("div");
+  track.className = "scale-track";
+  const fill = document.createElement("span");
+  fill.className = "scale-fill" + (value === "full" ? "" : " sliver");
+  fill.style.width = value === "full" ? "100%" : "3px";
+  track.append(fill);
+  const amount = document.createElement("p");
+  amount.className = "scale-amount";
+  amount.textContent = detail;
+  row.append(label, track, amount);
+  return row;
+}
+
+function renderEfficiencyChart(sentId) {
+  const pic = efficiencyPicture();
+  const figure = document.createElement("figure");
+  figure.className = "scale-chart";
+
+  const kicker = document.createElement("p");
+  kicker.className = "kicker";
+  kicker.textContent = "Expected healthy life from $100";
+
+  const times = document.createElement("p");
+  times.className = "scale-times";
+  times.textContent = `${roughHundreds(pic.ratioLo)}–${roughHundreds(pic.ratioHi)}×`;
+
+  const timesNote = document.createElement("p");
+  timesNote.className = "scale-times-note";
+  timesNote.textContent = "more life from the nets than from the oncology fund. The ruler below is linear. One of the bars is almost the whole width. The other is a hairline.";
+
+  const axis = document.createElement("div");
+  axis.className = "scale-axis";
+  axis.setAttribute("aria-hidden", "true");
+  const axisLine = document.createElement("div");
+  axisLine.className = "axis-line";
+  const zero = document.createElement("span");
+  zero.textContent = "0";
+  const end = document.createElement("span");
+  end.textContent = `about ${pic.months.toFixed(1)} months`;
+  axisLine.append(zero, end);
+  axis.append(axisLine);
+
+  const malaria = chartRow(
+    "Malaria nets",
+    "full",
+    `about ${pic.months.toFixed(1)} months`,
+    sentId === "malaria"
+  );
+  const cancer = chartRow(
+    "Cancer care",
+    "sliver",
+    `${pic.cancerLo.toFixed(1)}–${pic.cancerHi.toFixed(1)} hours`,
+    sentId === "cancer"
+  );
+
+  const note = document.createElement("p");
+  note.className = "scale-note";
+  note.textContent = `The full bar is one death averted per ${FIGURES.lifeCost / 100} gifts, drawn as ${CHILD_YEARS_FOR_CHART} years of a child’s life. GiveWell publishes the 1-in-${FIGURES.lifeCost / 100}, not the months. The hairline is what newer US cancer drugs buy with $100.`;
+
+  const zoom = document.createElement("div");
+  zoom.className = "zoom";
+  const zoomTitle = document.createElement("p");
+  zoomTitle.className = "zoom-title";
+  zoomTitle.textContent = "The hairline, magnified to a single day";
+  const day = document.createElement("div");
+  day.className = "day-track";
+  day.setAttribute("aria-hidden", "true");
+  const span = document.createElement("span");
+  span.className = "day-span" + (sentId === "cancer" ? " yours" : "");
+  const left = (pic.cancerLo / 24) * 100;
+  const width = ((pic.cancerHi - pic.cancerLo) / 24) * 100;
+  span.style.left = `${left}%`;
+  span.style.width = `${width}%`;
+  day.append(span);
+  const ticks = document.createElement("div");
+  ticks.className = "day-ticks";
+  ticks.setAttribute("aria-hidden", "true");
+  for (const mark of ["0h", "6h", "12h", "18h", "24h"]) {
+    const tick = document.createElement("span");
+    tick.textContent = mark;
+    ticks.append(tick);
+  }
+  const zoomNote = document.createElement("p");
+  zoomNote.className = "scale-note";
+  zoomNote.textContent = `The band is the cancer fund, a few hours of one day. The malaria bar is about ${Math.round(pic.days)} of these days laid end to end.`;
+  zoom.append(zoomTitle, day, ticks, zoomNote);
+
+  const othersTitle = document.createElement("p");
+  othersTitle.className = "zoom-title";
+  othersTitle.textContent = "The other three are not on that ruler";
+
+  const others = document.createElement("div");
+  others.className = "other-grid";
+  const offScale = [
+    {
+      id: "cash",
+      line: "A person received the money and chose. Cash is spread across a whole life, so it is a weak way to buy a death averted.",
+    },
+    {
+      id: "dog",
+      line: "One handler will move more freely. The price is years of a trainer’s time, shared across hundreds of gifts.",
+    },
+    {
+      id: "playpump",
+      line: "No measured years of life. The same money bought a slice of a pump that delivered less water, with more work, than a hand pump.",
+    },
+  ];
+  for (const item of offScale) {
+    const appeal = appealById(item.id);
+    const card = document.createElement("article");
+    if (item.id === sentId) card.className = "is-yours";
+    const name = document.createElement("h3");
+    name.textContent = item.id === sentId ? `${appeal.kicker} · your year` : appeal.kicker;
+    const big = document.createElement("p");
+    big.className = "big";
+    big.textContent = appeal.stat.big;
+    const line = document.createElement("p");
+    line.textContent = item.line;
+    card.append(name, big, line);
+    others.append(card);
+  }
+
+  const othersNote = document.createElement("p");
+  othersNote.className = "scale-note";
+  othersNote.textContent = "An empty life-year bar would look like a score of zero. These three bought something else, and the something else is the number above each note.";
+
+  figure.append(kicker, times, timesNote, axis, malaria, cancer, note, zoom, othersTitle, others, othersNote);
+  return figure;
+}
+
 function openCompare() {
   const compare = document.getElementById("compare");
   compare.hidden = false;
@@ -623,8 +783,8 @@ function openCompare() {
   const h = document.createElement("h2");
   h.textContent = "The other years";
   const lead = document.createElement("p");
-  lead.textContent = "Same hundred dollars, sent the same day, down a different appeal. Your year stays marked. These are not scores. Empty of a death-averted figure means the appeal was not buying that, or nobody ever earned the right to quote one.";
-  compare.append(h, lead);
+  lead.textContent = "Same hundred dollars, sent the same day, down a different appeal. The drawing is how much healthy life each one is estimated to buy. Your year stays marked. It is not a grade.";
+  compare.append(h, lead, renderEfficiencyChart(state.sent));
 
   const list = document.createElement("div");
   list.className = "compare-list";
